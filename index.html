@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><style>html,body{margin:0}[hidden]{display:none!important}</style>
+<title>Τεστ Συντονιστή Ασθενοφόρων</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a clinic's hiring screen, calm and serious
+   IDEA a dispatch console card: one call at a time, a clock that keeps running
+   PICTURE the live question card with a large draining time bar and countdown
+   COLOUR navy ground band #0b2a5b, white card, signal red #e23b3b, yellow #ffd23f accent
+   TYPE Inter 900 display + Inter text
+   LAYOUT laptop: navy header band, centred card 760px; phone: same card full width */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f8,#0a1222);--card:light-dark(#fff,#121c30);--ink:light-dark(#0b1a33,#e8eefa);--mut:light-dark(#4f5d75,#9fb0cc);--navy:#0b2a5b;--red:#e23b3b;--yel:#ffd23f;--line:light-dark(#d6deea,#26344f);--ok:#1f9d55;--sel:light-dark(#e7effc,#1b2b4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--navy);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;max-width:760px;margin:auto}
+.cross{width:30px;height:30px;position:relative;flex:none}
+.cross:before,.cross:after{content:"";position:absolute;background:#fff;border-radius:2px}
+.cross:before{left:10px;top:0;width:10px;height:30px}.cross:after{top:10px;left:0;height:10px;width:30px}
+.brand small{display:block;font-weight:400;font-size:13px;color:#b9cdf0}
+.wrap{max-width:760px;margin:0 auto;padding-block:24px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,32px)}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:900}
+h2{font-size:clamp(21px,3.4vw,26px);line-height:1.2;letter-spacing:-.01em;margin:0 0 14px;font-weight:800}
+p{margin:0 0 12px}.mut{color:var(--mut)}
+.rules{margin:16px 0;padding:0;list-style:none;display:grid;gap:8px}
+.rules li{padding-left:28px;position:relative}
+.rules li:before{content:"!";position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;background:var(--yel);color:var(--navy);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=email],textarea,select{width:100%;font:16px Inter,system-ui,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:140px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:3px solid color-mix(in srgb,var(--yel) 70%,transparent);border-color:var(--navy)}
+.btn{appearance:none;border:0;background:var(--red);color:#fff;font:800 17px Inter,system-ui,sans-serif;padding:14px 26px;border-radius:12px;cursor:pointer;min-height:48px;margin-top:18px}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.clock{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.qn{font-weight:800;color:var(--mut);font-size:14px;white-space:nowrap}
+.bar{flex:1;height:12px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);transition:width .25s linear}
+.bar.warn i{background:var(--yel)}.bar.end i{background:var(--red)}
+.secs{font-weight:900;font-size:28px;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right;white-space:nowrap}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-weight:500}
+.opt input{margin-top:4px;width:20px;height:20px;flex:none}
+.opt:has(input:checked){border-color:var(--navy);background:var(--sel)}
+.call{background:var(--sel);border-left:5px solid var(--navy);border-radius:10px;padding:14px 16px;margin:10px 0 6px;font-style:italic}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:0 16px}
+.rank{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;align-items:center;margin-top:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:14px;color:var(--mut)}
+.sched select{padding:8px;font-size:15px}
+.tally{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tally span{background:var(--sel);border-radius:8px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.code{font:14px/1.5 ui-monospace,Menlo,monospace;word-break:break-all;background:var(--sel);border-radius:10px;padding:14px;user-select:all}
+.big{font-size:clamp(44px,9vw,72px);font-weight:900;letter-spacing:-.03em;line-height:1}
+.flag{color:var(--red);font-weight:700}.good{color:var(--ok);font-weight:700}
+.rev{display:grid;gap:12px;margin-top:16px}
+.rev div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.foot{font-size:13px;color:var(--mut);margin-top:22px}
+@media(max-width:600px){.secs{font-size:22px}th,td{padding:6px 3px}.sched select{font-size:14px;padding:6px}}
+</style>
+</head><body>
+
+<header class="top"><div class="brand"><div class="cross"></div><div>Πολυκλινική ΑΘΗΝΑ<small>Λάρνακα · Τμήμα ασθενοφόρων</small></div></div></header>
+<main class="wrap"><div class="card" id="app"></div>
+<p class="foot" id="foot">Θέση: Γραμματέας – Συντονιστής/τρια τηλεφωνικού κέντρου ασθενοφόρων.</p></main>
+
+<script>
+{
+const SALT='athena-ldk-2026';
+const PEOPLE=['Ανδρέας','Ελένη','Κώστας','Μαρία'];
+const DAYS=['Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή'];
+const SHIFTS=[];DAYS.forEach((d,i)=>{const ab=d.slice(0,3);SHIFTS.push({d:i,s:'Π',l:d+' πρωί',sl:ab+' πρωί'});SHIFTS.push({d:i,s:'Α',l:d+' απόγευμα',sl:ab+' απόγ.'})});
+const Q=[
+{id:'rank',type:'rank',sec:90,t:'Σας έρχονται 4 αιτήματα μαζί. Βάλτε τα σε σειρά προτεραιότητας (1 = πρώτο).',items:['Προγραμματισμένη μεταφορά για αιμοκάθαρση αύριο στις 08:00','Συγγενής λέει ότι ο πατέρας του έπεσε, αιμορραγεί στο κεφάλι και δεν απαντά','Νοσοκομείο ζητά μεταφορά ασθενή στο σπίτι του σήμερα το απόγευμα','Κάποιος ρωτά την τιμή για μεταφορά τον επόμενο μήνα'],ans:[1,2,0,3]},
+{id:'urgent',type:'mc',sec:45,t:'Στο τηλέφωνο: «Ο πατέρας μου έπεσε, αιμορραγεί και δεν απαντά!» Τι κάνετε πρώτα;',o:['Ζητάτε πρώτα τα στοιχεία ασφάλισης και ταυτότητας','Παίρνετε αμέσως τη διεύθυνση και ένα τηλέφωνο, ενημερώνετε χωρίς καθυστέρηση το πλήρωμα και του λέτε να καλέσει και το 112','Του λέτε να τον βάλει στο αυτοκίνητο και να έρθει στην κλινική','Του λέτε ότι θα τον πάρετε πίσω σε 10 λεπτά'],a:1},
+{id:'entry',type:'entry',sec:120,t:'Διαβάστε την κλήση και συμπληρώστε τη φόρμα. Η επικόλληση κειμένου είναι κλειστή.',call:'«Γεια σας, είμαι η Μαρία Κωνσταντίνου. Μένω στην οδό Ερμού 27, διαμέρισμα 4, στη Λάρνακα. Το τηλέφωνό μου είναι 99 123 456. Η μητέρα μου είναι 82 χρονών και χρειάζεται μεταφορά στο Γενικό Νοσοκομείο Λάρνακας την Πέμπτη στις 10:30.»',f:[['name','Όνομα καλούντος','Μαρία Κωνσταντίνου'],['addr','Διεύθυνση','Ερμού 27 διαμέρισμα 4 Λάρνακα'],['tel','Τηλέφωνο','99123456'],['age','Ηλικία ασθενή','82'],['dest','Προορισμός','Γενικό Νοσοκομείο Λάρνακας'],['day','Μέρα','Πέμπτη'],['time','Ώρα','10:30']]},
+{id:'late',type:'mc',sec:40,t:'Το ασθενοφόρο θα αργήσει 20 λεπτά λόγω κίνησης για μια προγραμματισμένη μεταφορά. Τι κάνετε;',o:['Δεν λέτε τίποτα, θα φτάσει κάποια στιγμή','Ενημερώνετε αμέσως τον ασθενή ή το νοσοκομείο και δίνετε τη νέα εκτιμώμενη ώρα','Ακυρώνετε τη μεταφορά','Λέτε ότι το όχημα έφτασε ήδη'],a:1},
+{id:'sched',type:'sched',sec:300,t:'Φτιάξτε το πρόγραμμα της εβδομάδας. Κάθε βάρδια θέλει 2 διαφορετικά άτομα.',rules:['Κανείς δεν δουλεύει πρωί και απόγευμα την ίδια μέρα','Κανείς δεν κάνει πάνω από 5 βάρδιες την εβδομάδα','Ο Κώστας δουλεύει μόνο πρωινές βάρδιες','Η Ελένη δεν μπορεί την Τετάρτη το απόγευμα']},
+{id:'sick',type:'mc',sec:40,t:'Στις 07:30 ένα μέλος του πληρώματος σας λέει ότι είναι άρρωστο. Η βάρδια ξεκινά στις 08:00. Τι κάνετε;',o:['Στέλνετε το όχημα με ένα άτομο','Ψάχνετε αμέσως αντικαταστάτη από όσους είναι διαθέσιμοι και ενημερώνετε τον υπεύθυνο','Ακυρώνετε όλες τις μεταφορές της ημέρας','Δεν κάνετε τίποτα μέχρι τις 08:00'],a:1},
+{id:'hours',type:'num',sec:60,t:'Μια βάρδια είναι από τις 08:00 μέχρι τις 20:00, με 1 ώρα διάλειμμα. Πόσες ώρες εργασίας είναι; Γράψτε μόνο τον αριθμό.',a:11},
+{id:'angry',type:'mc',sec:40,t:'Ένας πελάτης φωνάζει στο τηλέφωνο επειδή άργησε το ασθενοφόρο. Τι κάνετε;',o:['Του κλείνετε το τηλέφωνο','Φωνάζετε κι εσείς για να σας ακούσει','Μένετε ήρεμοι, ζητάτε συγγνώμη για την καθυστέρηση και του δίνετε ακριβή νέα ώρα','Του λέτε ότι φταίει η κίνηση και δεν μπορείτε να κάνετε τίποτα'],a:2},
+{id:'privacy',type:'mc',sec:35,t:'Ένας φίλος σας ρωτά ποιον μετέφερε χθες το ασθενοφόρο από τη γειτονιά του. Τι κάνετε;',o:['Του λέτε, αφού είναι φίλος σας','Δεν δίνετε καμία πληροφορία για ασθενείς','Του δείχνετε το πρόγραμμα','Του λέτε μόνο το επίθετο'],a:1},
+{id:'excel',type:'mc',sec:35,t:'Στο Excel θέλετε να αθροίσετε τα κελιά A1 έως A10. Τι γράφετε;',o:['=SUM(A1:A10)','=ADD(A1-A10)','=TOTAL A1 A10','=A1+A10'],a:0},
+{id:'ctrlz',type:'mc',sec:30,t:'Τι κάνει το Ctrl + Z;',o:['Αποθηκεύει το αρχείο','Αναιρεί την τελευταία ενέργεια','Κλείνει το πρόγραμμα','Εκτυπώνει'],a:1},
+{id:'calm',type:'text',sec:150,t:'Σας τηλεφωνεί ένας συγγενής πανικόβλητος. Γράψτε με δικά σας λόγια τι θα του πείτε στις πρώτες 2–3 προτάσεις.'}
+];
+const KEY='ath-test-v1';
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null;let tick=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
+const now=()=>Date.now();
+const hash=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16).padStart(8,'0')};
+const enc=o=>{const j=JSON.stringify(o);const b=btoa(unescape(encodeURIComponent(j)));return 'ATH-'+b+'.'+hash(SALT+j)};
+const dec=c=>{c=c.replace(/\s+/g,'');const m=c.match(/^ATH-([A-Za-z0-9+/=]+)\.([0-9a-f]{8})$/);if(!m)return null;let j;try{j=decodeURIComponent(escape(atob(m[1])))}catch(e){return null}return {o:JSON.parse(j),ok:hash(SALT+j)===m[2]}};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zα-ω0-9]/g,'');
+
+document.addEventListener('visibilitychange',()=>{if(!S||S.done||S.q<0)return;if(document.hidden){S.away0=now()}else if(S.away0){S.leaves++;S.awaySec+=Math.round((now()-S.away0)/1000);S.away0=0;save()}});
+window.addEventListener('blur',()=>{if(S&&!S.done&&S.q>=0&&!document.hidden){S.blurs++;save()}});
+
+function start(){
+  const prev=load();
+  if(location.hash==='#elegxos'){grader();return}
+  if(prev&&prev.done){finish(prev);return}
+  if(prev&&prev.q>=0){S=prev;S.reloads=(S.reloads||0)+1;save();show();return}
+  intro();
+}
+function intro(){
+  app.innerHTML=`<h1>Τεστ για τη θέση συντονιστή/τριας ασθενοφόρων</h1>
+  <p>Είναι 12 σύντομες ερωτήσεις κοινής λογικής, όπως αυτά που συμβαίνουν κάθε μέρα σε ένα τηλεφωνικό κέντρο. Θα σας πάρει περίπου 15 λεπτά.</p>
+  <ul class="rules"><li>Κάθε ερώτηση έχει δικό της χρόνο. Όταν τελειώσει, το τεστ προχωρά μόνο του.</li><li>Δεν μπορείτε να γυρίσετε πίσω.</li><li>Κάθε φορά που βγαίνετε από τη σελίδα καταγράφεται.</li><li>Η επικόλληση κειμένου είναι κλειστή. Θέλουμε τις δικές σας απαντήσεις.</li><li>Ξεκινήστε όταν έχετε 15 λεπτά ησυχίας.</li></ul>
+  <form id="f"><div class="grid2"><div><label for="nm">Ονοματεπώνυμο</label><input id="nm" type="text" required autocomplete="name"></div>
+  <div><label for="em">Email</label><input id="em" type="email" required autocomplete="email"></div></div>
+  <button class="btn" type="submit">Ξεκινώ το τεστ</button></form>`;
+  document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();
+    const n=document.getElementById('nm').value.trim(),m=document.getElementById('em').value.trim();if(!n||!m)return;
+    S={name:n,email:m,started:new Date().toISOString(),q:0,ans:[],tm:[],ks:{},pastes:0,leaves:0,blurs:0,awaySec:0,reloads:0,done:false,deadline:0};
+    save();show();});
+}
+function noPaste(el){el.addEventListener('paste',e=>{e.preventDefault();S.pastes++;save()});el.addEventListener('drop',e=>{e.preventDefault();S.pastes++;save()});
+  el.addEventListener('keydown',e=>{if(e.key.length===1){const k=el.id;S.ks[k]=(S.ks[k]||0)+1}})}
+function show(){
+  clearInterval(tick);
+  const i=S.q,q=Q[i];if(!q){done();return}
+  if(!S.deadline){S.deadline=now()+q.sec*1000;S.qstart=now();save()}
+  let body='';
+  if(q.type==='mc')body=`<div class="opts" role="radiogroup">${q.o.map((o,k)=>`<label class="opt"><input type="radio" name="mc" value="${k}">${esc(o)}</label>`).join('')}</div>`;
+  if(q.type==='rank')body=q.items.map((it,k)=>`<div class="rank"><select id="r${k}" aria-label="Σειρά">${['—',1,2,3,4].map(v=>`<option>${v}</option>`).join('')}</select><span>${esc(it)}</span></div>`).join('');
+  if(q.type==='entry')body=`<div class="call">${esc(q.call)}</div><div class="grid2">${q.f.map(f=>`<div><label for="e_${f[0]}">${esc(f[1])}</label><input type="text" id="e_${f[0]}" autocomplete="off"></div>`).join('')}</div>`;
+  if(q.type==='num')body=`<label for="num">Ώρες</label><input type="text" id="num" inputmode="numeric" autocomplete="off" style="max-width:10em">`;
+  if(q.type==='text')body=`<label for="txt">Η απάντησή σας</label><textarea id="txt" autocomplete="off"></textarea>`;
+  if(q.type==='sched')body=`<ul class="rules">${q.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><div class="tally" id="tally"></div><div class="scroll"><table class="sched"><thead><tr><th>Βάρδια</th><th>Άτομο 1</th><th>Άτομο 2</th></tr></thead><tbody>${SHIFTS.map((s,k)=>`<tr><td style="white-space:nowrap">${esc(s.sl)}</td>${[0,1].map(j=>`<td><select id="s${k}_${j}"><option value="">—</option>${PEOPLE.map((p,pi)=>`<option value="${pi}">${esc(p)}</option>`).join('')}</select></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  app.innerHTML=`<div class="clock"><span class="qn">${i+1} / ${Q.length}</span><div class="bar" id="bar"><i id="fill"></i></div><span class="secs" id="secs"></span></div>
+  <h2>${esc(q.t)}</h2>${body}<button class="btn" id="next">${i===Q.length-1?'Τέλος':'Επόμενο'}</button>`;
+  app.querySelectorAll('input[type=text],textarea').forEach(noPaste);
+  if(q.type==='sched'){const up=()=>{const c=[0,0,0,0];SHIFTS.forEach((s,k)=>[0,1].forEach(j=>{const v=document.getElementById(`s${k}_${j}`).value;if(v!=='')c[v]++}));document.getElementById('tally').innerHTML=PEOPLE.map((p,pi)=>`<span>${esc(p)}: ${c[pi]} βάρδιες</span>`).join('')};app.querySelectorAll('select').forEach(s=>s.addEventListener('change',up));up()}
+  document.getElementById('next').addEventListener('click',()=>next(false));
+  const run=()=>{const left=Math.max(0,S.deadline-now());const f=left/(q.sec*1000);
+    document.getElementById('fill').style.width=(f*100)+'%';document.getElementById('secs').textContent=Math.ceil(left/1000)+'″';
+    const b=document.getElementById('bar');b.classList.toggle('warn',f<.4&&f>=.15);b.classList.toggle('end',f<.15);
+    if(left<=0)next(true)};
+  run();tick=setInterval(run,250);
+}
+function collect(q){
+  if(q.type==='mc'){const c=app.querySelector('input[name=mc]:checked');return c?+c.value:null}
+  if(q.type==='rank')return q.items.map((_,k)=>{const v=document.getElementById('r'+k).value;return v==='—'?null:+v});
+  if(q.type==='entry'){const o={};q.f.forEach(f=>o[f[0]]=document.getElementById('e_'+f[0]).value);return o}
+  if(q.type==='num')return document.getElementById('num').value;
+  if(q.type==='text')return document.getElementById('txt').value;
+  if(q.type==='sched')return SHIFTS.map((s,k)=>[0,1].map(j=>{const v=document.getElementById(`s${k}_${j}`).value;return v===''?null:+v}));
+}
+function next(timeout){
+  clearInterval(tick);const q=Q[S.q];
+  S.ans[S.q]=collect(q);S.tm[S.q]=Math.round((now()-(S.qstart||now()))/1000)+(timeout?'t':'');
+  S.q++;S.deadline=0;save();
+  if(S.q>=Q.length)done();else show();
+}
+function done(){S.done=true;S.finished=new Date().toISOString();S.code=enc({v:1,n:S.name,e:S.email,st:S.started,fi:S.finished,a:S.ans,tm:S.tm,ks:S.ks,p:S.pastes,l:S.leaves,b:S.blurs,aw:S.awaySec,r:S.reloads});save();finish(S)}
+function finish(st){
+  app.innerHTML=`<h1>Ευχαριστούμε, ${esc(st.name)}!</h1>
+  <p>Το τεστ ολοκληρώθηκε. Για να το δούμε, <b>στείλτε τον παρακάτω κωδικό μαζί με το βιογραφικό σας στο info@athena.com.cy</b>.</p>
+  <div class="code" id="code">${esc(st.code)}</div>
+  <button class="btn" id="cp">Αντιγραφή κωδικού</button> <span id="cpm" class="mut"></span>
+  <p class="foot">Μην αλλάξετε τίποτα στον κωδικό, αλλιώς δεν θα ισχύει. Το τεστ γίνεται μία φορά.</p>`;
+  document.getElementById('cp').addEventListener('click',async()=>{const m=document.getElementById('cpm');try{await navigator.clipboard.writeText(st.code);m.textContent='Αντιγράφηκε.'}catch(e){m.textContent='Επιλέξτε τον κωδικό και αντιγράψτε τον με Ctrl+C.'}});
+}
+
+function score(o){
+  const rows=[];let pts=0,max=0;
+  Q.forEach((q,i)=>{const a=o.a[i];let p=0,m=1,txt='';
+    if(q.type==='mc'){p=a===q.a?1:0;txt=a==null?'Καμία απάντηση':q.o[a]}
+    if(q.type==='rank'){m=2;const order=[];(a||[]).forEach((v,k)=>{if(v)order[v-1]=k});p=JSON.stringify(order)===JSON.stringify(q.ans)?2:(order[0]===1?1:0);txt=order.map(k=>k==null?'—':q.items[k]).map((t,n)=>(n+1)+'. '+t).join('<br>')}
+    if(q.type==='entry'){m=q.f.length;const r=[];q.f.forEach(f=>{const v=(a||{})[f[0]]||'';const ok=norm(v)===norm(f[2])||(f[0]==='addr'&&norm(v).includes('ερμου27'));if(ok)p++;r.push(`${esc(f[1])}: ${esc(v)||'—'} ${ok?'<span class="good">✓</span>':'<span class="flag">✗</span>'}`)});txt=r.join('<br>')}
+    if(q.type==='num'){p=parseFloat(String(a).replace(',','.'))===q.a?1:0;txt=esc(a)||'—'}
+    if(q.type==='text'){m=0;txt=esc(a)||'—';const ks=(o.ks||{}).txt||0;const len=(a||'').length;if(len>40&&ks<len*.6)txt+=`<br><span class="flag">Πληκτρολογήθηκαν ${ks} χαρακτήρες για κείμενο ${len} χαρακτήρων.</span>`}
+    if(q.type==='sched'){m=5;const v=schedCheck(a);p=v.filled?Math.max(0,5-v.errs.length):0;txt=(v.filled?'':'<span class="flag">Δεν συμπληρώθηκαν όλες οι βάρδιες.</span><br>')+(v.errs.length?v.errs.map(esc).join('<br>'):'<span class="good">Χωρίς λάθη</span>')}
+    pts+=p;max+=m;rows.push({q:q.t,txt:q.type==='mc'||q.type==='num'?esc(txt):txt,p,m,t:o.tm[i]});});
+  return {rows,pts,max};
+}
+function schedCheck(a){
+  const errs=[];let filled=true;const c=[0,0,0,0];a=a||[];
+  SHIFTS.forEach((s,k)=>{const r=a[k]||[null,null];if(r[0]==null||r[1]==null)filled=false;if(r[0]!=null&&r[0]===r[1])errs.push(s.l+': το ίδιο άτομο δύο φορές');r.forEach(v=>{if(v!=null){c[v]++;if(v===2&&s.s==='Α')errs.push(s.l+': ο Κώστας δεν κάνει απογεύματα');if(v===1&&s.d===2&&s.s==='Α')errs.push('Τετάρτη απόγευμα: η Ελένη δεν μπορεί')}})});
+  DAYS.forEach((d,i)=>{const m=a[i*2]||[],e=a[i*2+1]||[];PEOPLE.forEach((p,pi)=>{if(m.includes(pi)&&e.includes(pi))errs.push(d+': '+p+' και στις δύο βάρδιες')})});
+  c.forEach((n,pi)=>{if(n>5)errs.push(PEOPLE[pi]+': '+n+' βάρδιες (πάνω από 5)')});
+  return {errs,filled};
+}
+function grader(){
+  document.getElementById('foot').textContent='Έλεγχος αποτελεσμάτων. Αυτή η οθόνη είναι για την κλινική.';
+  app.innerHTML=`<h1>Έλεγχος αποτελεσμάτων</h1><p class="mut">Επικολλήστε τον κωδικό που σας έστειλε ο υποψήφιος.</p>
+  <label for="cin">Κωδικός</label><textarea id="cin" style="min-height:110px" placeholder="ATH-..."></textarea>
+  <button class="btn" id="go">Έλεγχος</button><div id="out"></div>`;
+  document.getElementById('go').addEventListener('click',()=>{
+    const out=document.getElementById('out');const r=dec(document.getElementById('cin').value);
+    if(!r){out.innerHTML='<p class="flag" style="margin-top:16px">Ο κωδικός δεν διαβάζεται. Βεβαιωθείτε ότι τον επικολλήσατε ολόκληρο.</p>';return}
+    const o=r.o,s=score(o),pct=Math.round(s.pts/s.max*100);
+    const mins=Math.round((new Date(o.fi)-new Date(o.st))/60000);
+    const flags=[];if(!r.ok)flags.push('Ο κωδικός έχει αλλοιωθεί. Μην εμπιστευτείτε το αποτέλεσμα.');if(o.l)flags.push(`Βγήκε από τη σελίδα ${o.l} φορές (σύνολο ${o.aw}″ εκτός).`);if(o.p)flags.push(`Προσπάθησε να επικολλήσει κείμενο ${o.p} φορές.`);if(o.r)flags.push(`Ξαναφόρτωσε τη σελίδα ${o.r} φορές.`);
+    out.innerHTML=`<div style="margin-top:22px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end"><div><div class="big">${pct}%</div><div class="mut">${s.pts} από ${s.max} βαθμούς</div></div>
+    <div><b>${esc(o.n)}</b><br>${esc(o.e)}<br><span class="mut">${esc(new Date(o.st).toLocaleString('el-GR'))} · ${mins} λεπτά</span></div></div>
+    <p style="margin-top:14px">${flags.length?flags.map(f=>`<span class="flag">⚠ ${esc(f)}</span>`).join('<br>'):'<span class="good">Καμία ύποπτη ενέργεια.</span>'}</p>
+    <div class="rev">${s.rows.map((r,i)=>`<div><b>${i+1}. ${esc(r.q)}</b><br>${r.txt}<br><span class="mut">${r.m?`${r.p}/${r.m} βαθμοί · `:'Το βαθμολογείτε εσείς · '}${esc(String(r.t).replace('t',''))}″${String(r.t).endsWith('t')?' (τελείωσε ο χρόνος)':''}</span></div>`).join('')}</div>`;
+  });
+}
+window.addEventListener('hashchange',()=>{if(location.hash==='#elegxos')grader()});
+start();
+}
+</script>
+
+</body></html>
